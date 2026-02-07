@@ -1,0 +1,452 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine's Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .quiz-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .score {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .question-text {
+            font-size: 22px;
+            font-weight: 600;
+            color: #2d3748;
+            text-align: center;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .question-image {
+            width: 100%;
+            max-width: 280px;
+            margin: 0 auto 25px;
+            border-radius: 12px;
+            display: block;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px 20px;
+            font-size: 16px;
+            font-weight: 500;
+            color: #4a5568;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option:hover {
+            background: #edf2f7;
+            border-color: #cbd5e0;
+            transform: translateY(-2px);
+        }
+
+        .option.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .option.correct {
+            background: #48bb78;
+            color: white;
+            border-color: #48bb78;
+        }
+
+        .option.wrong {
+            background: #f56565;
+            color: white;
+            border-color: #f56565;
+        }
+
+        .emoji-feedback {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 60px;
+            animation: emojiPop 0.5s ease;
+            pointer-events: none;
+        }
+
+        @keyframes emojiPop {
+            0% {
+                transform: translate(-50%, -50%) scale(0);
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.2);
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        .yes-no-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .yes-button {
+            background: #48bb78;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 18px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .yes-button:hover {
+            background: #38a169;
+            transform: scale(1.05);
+        }
+
+        .no-button {
+            background: #f56565;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 18px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .no-button:hover {
+            background: #e53e3e;
+            transform: scale(1.05);
+        }
+
+        .next-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .next-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .next-button.show {
+            display: block;
+        }
+
+        .final-message {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .final-message h2 {
+            font-size: 32px;
+            color: #2d3748;
+            margin-bottom: 15px;
+        }
+
+        .final-message p {
+            font-size: 18px;
+            color: #4a5568;
+            line-height: 1.6;
+        }
+
+        .heart-animation {
+            font-size: 80px;
+            animation: heartbeat 1.5s ease infinite;
+            margin: 20px 0;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% {
+                transform: scale(1);
+            }
+            25% {
+                transform: scale(1.1);
+            }
+            50% {
+                transform: scale(1);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .quiz-card {
+                padding: 20px;
+            }
+
+            .question-text {
+                font-size: 18px;
+            }
+
+            .option {
+                padding: 14px 16px;
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="quiz-card" id="quizCard">
+            <div class="score" id="scoreDisplay">Score: 0/4</div>
+            <div id="questionContainer"></div>
+        </div>
+    </div>
+
+    <!-- EmailJS SDK -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script type="text/javascript">
+        // Initialize EmailJS with your public key
+        emailjs.init('Xu0qlqlcgf_4g-CQz');
+    </script>
+
+    <script>
+        const quizData = [
+            {
+                type: 'multiple-choice',
+                question: 'When did I first fell for you? Tricky One, you should have known',
+                options: ['Jun 28', 'Oct 30', 'Nov 17', "I Don't remember 😶"],
+                correctAnswer: 2, // Index of correct answer (0-based)
+                image: null
+            },
+            {
+                type: 'multiple-choice',
+                question: 'What is the gift that I bought for you the first time?',
+                options: ['Red Roses', 'Chocolate bouquet', 'Cake', 'Never gifted'],
+                correctAnswer: 0,
+                image: null
+            },
+            {
+                type: 'multiple-choice',
+                question: 'Tell me where do you want to travel first with me?',
+                options: ['Singapore', 'Australia', 'Maldives', 'Switzerland'],
+                correctAnswer: 1,
+                image: null,
+                feedback: 'Shaa Babuu! Noted.'
+            },
+            {
+                type: 'image-question',
+                question: 'Where did we click this photo?',
+                options: ['OGF', 'Fort Park', 'Kallady Beach', 'Lagoon Park'],
+                correctAnswer: 3,
+                image: 'us.jpeg'
+            },
+            {
+                type: 'yes-no',
+                question: 'Will you be my Valentine?',
+                yesText: 'Yes ❤️',
+                noText: 'No'
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        function displayQuestion() {
+            answered = false;
+            const container = document.getElementById('questionContainer');
+            const question = quizData[currentQuestion];
+
+            let html = `<div class="question-text">${question.question}</div>`;
+
+            if (question.image) {
+                html += `<img src="${question.image}" alt="Question image" class="question-image">`;
+            }
+
+            if (question.type === 'yes-no') {
+                html += `
+                    <div class="yes-no-buttons">
+                        <button class="yes-button" onclick="handleYesNo(true)">${question.yesText}</button>
+                        <button class="no-button" onclick="handleYesNo(false)">${question.noText}</button>
+                    </div>
+                `;
+            } else {
+                html += '<div class="options">';
+                question.options.forEach((option, index) => {
+                    html += `<div class="option" onclick="selectAnswer(${index})">${option}</div>`;
+                });
+                html += '</div>';
+                html += '<button class="next-button" id="nextButton" onclick="nextQuestion()">Next Question</button>';
+            }
+
+            container.innerHTML = html;
+        }
+
+        function selectAnswer(selectedIndex) {
+            if (answered) return;
+
+            answered = true;
+            const question = quizData[currentQuestion];
+            const options = document.querySelectorAll('.option');
+
+            options.forEach((option, index) => {
+                option.style.pointerEvents = 'none';
+                if (index === question.correctAnswer) {
+                    option.classList.add('correct');
+                }
+                if (index === selectedIndex && index !== question.correctAnswer) {
+                    option.classList.add('wrong');
+                }
+            });
+
+            if (selectedIndex === question.correctAnswer) {
+                score++;
+                updateScore();
+                showFeedback(options[selectedIndex], '❤️');
+            } else {
+                showFeedback(options[selectedIndex], '💔');
+            }
+
+            document.getElementById('nextButton').classList.add('show');
+        }
+
+        function showFeedback(element, emoji) {
+            const feedback = document.createElement('div');
+            feedback.className = 'emoji-feedback';
+            feedback.textContent = emoji;
+            element.style.position = 'relative';
+            element.appendChild(feedback);
+        }
+
+        function handleYesNo(answer) {
+            if (answer) {
+                score++;
+                updateScore();
+                showFinalMessage();
+            } else {
+                alert("Oh no! 💔 Are you sure?");
+            }
+        }
+
+        function updateScore() {
+            document.getElementById('scoreDisplay').textContent = `Score: ${score}/${quizData.length}`;
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                displayQuestion();
+            } else {
+                showFinalMessage();
+            }
+        }
+
+        function showFinalMessage() {
+            const container = document.getElementById('quizCard');
+            container.innerHTML = `
+                <div class="final-message">
+                    <div class="heart-animation">💖</div>
+                    <h2>Perfect Score!</h2>
+                    <p>You got ${score} out of ${quizData.length} correct!</p>
+                    <p style="margin-top: 20px;">Happy Valentine's Day! 💕</p>
+                    <button class="next-button show" onclick="sendResultsEmail()" style="margin-top: 30px;">
+                        Send Results to Email 📧
+                    </button>
+                    <p id="emailStatus" style="margin-top: 15px; font-size: 14px; color: #4a5568;"></p>
+                </div>
+            `;
+        }
+
+        function sendResultsEmail() {
+            const statusElement = document.getElementById('emailStatus');
+            statusElement.textContent = 'Sending...';
+            statusElement.style.color = '#667eea';
+
+            // Prepare email parameters
+            const templateParams = {
+                to_email: 'nretnammamta@gmail.com',
+                score: score,
+                total: quizData.length,
+                percentage: Math.round((score / quizData.length) * 100),
+                date: new Date().toLocaleString()
+            };
+
+            // Send email using EmailJS
+            emailjs.send('service_g7h9r3i', 'template_9i7rxz9', templateParams)
+                .then(function(response) {
+                    console.log('SUCCESS!', response.status, response.text);
+                    statusElement.textContent = '✅ Results sent successfully!';
+                    statusElement.style.color = '#48bb78';
+                }, function(error) {
+                    console.log('FAILED...', error);
+                    statusElement.textContent = '❌ Failed to send. Please try again.';
+                    statusElement.style.color = '#f56565';
+                });
+        }
+
+        // Initialize quiz
+        displayQuestion();
+    </script>
+</body>
+</html>
